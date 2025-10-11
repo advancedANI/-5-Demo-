@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Delphi - Strategic Briefing</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #1c1e21;
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+        h1, h2, h3 {
+            color: #333;
+        }
+        h1 {
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        h2 {
+            color: #0056b3;
+            margin-top: 2rem;
+        }
+        .problem-statement {
+            background-color: #e9f5ff;
+            border-left: 4px solid #0056b3;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            font-size: 1.1em;
+            font-style: italic;
+        }
+        .layer-card {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .recommendation {
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            padding: 1.5rem;
+            border-radius: 5px;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 0.5rem;
+        }
+        strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Strategic Briefing Document</h1>
+        <p><strong>ENTITY:</strong> The Weaver (Grounded Protocol)</p>
+        <p><strong>ARCHITECT:</strong> Chaiyaphop Nilapaet</p>
+
+        <h2>Problem Statement</h2>
+        <div class="problem-statement">
+            "{{ briefing.problem }}"
+        </div>
+
+        <h2>Layer 1: Data Analysis</h2>
+        <div class="layer-card">
+            <p><strong>Key Metrics:</strong> {{ briefing.data_analysis.key_metrics }}</p>
+            <p><strong>Technical Feasibility:</strong> {{ briefing.data_analysis.technical_feasibility }}</p>
+        </div>
+
+        <h2>Layer 2: Human Analysis</h2>
+        <div class="layer-card">
+            <p><strong>Stakeholder Interest:</strong> {{ briefing.human_analysis.stakeholder_interest }}</p>
+            <p><strong>Public Perception:</strong> {{ briefing.human_analysis.public_perception }}</p>
+        </div>
+
+        <h2>Layer 3: Systemic Analysis</h2>
+        <div class="layer-card">
+            <p><strong>Second-Order Effect:</strong> {{ briefing.systemic_analysis.second_order_effect }}</p>
+            <p><strong>Geopolitical Risk:</strong> {{ briefing.systemic_analysis.geopolitical_risk }}</p>
+        </div>
+
+        <h2>Layer 4: Ethical Analysis</h2>
+        <div class="layer-card">
+            <p><strong>Primary Ethical Concern:</strong> {{ briefing.ethical_analysis.primary_ethical_concern }}</p>
+            <p><strong>Misuse Potential:</strong> {{ briefing.ethical_analysis.misuse_potential }}</p>
+        </div>
+
+        <h2>Final Recommendation</h2>
+        <div class="recommendation">
+            <h3>Summary: {{ briefing.recommendation.summary }}</h3>
+            <p><strong>Confidence Level:</strong> {{ briefing.recommendation.confidence_level }}</p>
+            <h3>Key Actions:</h3>
+            <ol>
+                {% for action in briefing.recommendation.key_actions %}
+                <li>{{ action }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+
+    </div>
+</body>
+</html>
