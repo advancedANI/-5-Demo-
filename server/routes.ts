@@ -12,6 +12,7 @@ import {
 import QRCode from "qrcode";
 import { generatePromptPayPayload } from "../client/src/lib/promptpay";
 import { importAIToolsFromExcel } from "./importAITools";
+import { StrategicAnalysisCore } from "./strategicAnalysisCore";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Products API
@@ -385,12 +386,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Successfully imported AI tools from Excel file",
         success: true
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Excel import error:", error);
       res.status(500).json({ 
         error: "Failed to import AI tools from Excel",
         message: error.message
       });
+    }
+  });
+
+  // Strategic Analysis API
+  app.post("/api/strategic-analysis", async (req, res) => {
+    try {
+      const { problem } = req.body;
+      if (!problem) {
+        return res.status(400).json({ error: "Problem statement is required" });
+      }
+
+      const tools = await storage.getAITools({});
+      const analysisCore = new StrategicAnalysisCore(problem, tools);
+      const briefing = analysisCore.generateStrategicBrief();
+
+      res.json(briefing);
+    } catch (error) {
+      console.error("Strategic analysis error:", error);
+      res.status(500).json({ error: "Failed to generate strategic analysis" });
     }
   });
 

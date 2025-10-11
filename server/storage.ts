@@ -262,6 +262,12 @@ export class MemStorage implements IStorage {
       status: insertFeature.status ?? "planned",
       createdAt: now,
       updatedAt: now,
+      codeExample: insertFeature.codeExample ?? null,
+      technologies: insertFeature.technologies ?? null,
+      price: insertFeature.price ?? 0,
+      priority: insertFeature.priority ?? "medium",
+      tags: insertFeature.tags ?? null,
+      estimatedHours: insertFeature.estimatedHours ?? 1,
     };
     this.features.set(id, feature);
     return feature;
@@ -271,7 +277,7 @@ export class MemStorage implements IStorage {
     const feature = this.features.get(id);
     if (!feature) return undefined;
 
-    const updated = { ...feature, ...updateFeature, updatedAt: new Date() };
+    const updated = { ...feature, ...updateFeature, updatedAt: new Date() } as Feature;
     this.features.set(id, updated);
     return updated;
   }
@@ -301,6 +307,10 @@ export class MemStorage implements IStorage {
       status: insertRequest.status ?? "pending",
       createdAt: now,
       updatedAt: now,
+      customRequirements: insertRequest.customRequirements ?? null,
+      budget: insertRequest.budget ?? null,
+      deadline: insertRequest.deadline ?? null,
+      notes: insertRequest.notes ?? null,
     };
     this.featureRequests.set(id, request);
     return request;
@@ -356,7 +366,7 @@ export class MemStorage implements IStorage {
     tools = tools.sort((a, b) => {
       if (a.isFeatured !== b.isFeatured) return b.isFeatured - a.isFeatured;
       if (a.isPopular !== b.isPopular) return b.isPopular - a.isPopular;
-      return b.rating - a.rating;
+      return (b.rating || 0) - (a.rating || 0);
     });
     
     // Pagination
@@ -385,6 +395,10 @@ export class MemStorage implements IStorage {
       reviewCount: insertTool.reviewCount ?? 0,
       createdAt: now,
       updatedAt: now,
+      url: insertTool.url ?? null,
+      tags: insertTool.tags ?? null,
+      priceUSD: insertTool.priceUSD ?? 0,
+      priceTHB: insertTool.priceTHB ?? 0,
     };
     this.aiTools.set(id, tool);
     return tool;
@@ -778,7 +792,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteProduct(id: string): Promise<boolean> {
     const result = await db.delete(products).where(eq(products.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // Transactions
@@ -837,7 +851,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteFeatureCategory(id: string): Promise<boolean> {
     const result = await db.delete(featureCategories).where(eq(featureCategories.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // Features
@@ -873,7 +887,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteFeature(id: string): Promise<boolean> {
     const result = await db.delete(features).where(eq(features.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // Feature Requests
@@ -905,7 +919,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteFeatureRequest(id: string): Promise<boolean> {
     const result = await db.delete(featureRequests).where(eq(featureRequests.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // AI Tools implementation
@@ -949,7 +963,7 @@ export class DatabaseStorage implements IStorage {
     tools = tools.sort((a, b) => {
       if (a.isFeatured !== b.isFeatured) return b.isFeatured - a.isFeatured;
       if (a.isPopular !== b.isPopular) return b.isPopular - a.isPopular;
-      return b.rating - a.rating;
+      return (b.rating || 0) - (a.rating || 0);
     });
     
     // Pagination
@@ -985,7 +999,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteAITool(id: string): Promise<boolean> {
     const result = await db.delete(aiTools).where(eq(aiTools.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   async getAIToolCategories(): Promise<string[]> {

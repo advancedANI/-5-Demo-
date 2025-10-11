@@ -52,10 +52,12 @@ export default function AIFunctionsPage() {
   // Execute function mutation
   const executeFunction = useMutation({
     mutationFn: async (data: { functionId: string; params: Record<string, string> }) => {
-      return apiRequest(`/api/functions/execute/${data.functionId}`, {
-        method: 'POST',
-        body: JSON.stringify(data.params),
-      });
+      const response = await apiRequest("POST", `/api/functions/execute/${data.functionId}`, data.params);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to execute function");
+      }
+      return response.json();
     },
     onSuccess: () => {
       setIsExecuteDialogOpen(false);

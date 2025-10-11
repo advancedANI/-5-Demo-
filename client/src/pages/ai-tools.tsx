@@ -10,6 +10,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { AITool } from "@shared/schema";
+import { Textarea } from "@/components/ui/textarea";
+
+interface StrategicBriefing {
+  problem: string;
+  data_analysis: Record<string, any>;
+  human_analysis: Record<string, any>;
+  systemic_analysis: Record<string, any>;
+  ethical_analysis: Record<string, any>;
+  recommendation: Record<string, any>;
+}
 
 interface AIToolsResponse {
   tools?: AITool[];
@@ -21,6 +31,9 @@ export default function AIToolsPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [showImportDialog, setShowImportDialog] = useState(false);
+  const [showAnalysisDialog, setShowAnalysisDialog] = useState(false);
+  const [problemStatement, setProblemStatement] = useState("");
+  const [analysisResult, setAnalysisResult] = useState<StrategicBriefing | null>(null);
   const { toast } = useToast();
 
   const { data: aiTools = [], isLoading } = useQuery<AITool[]>({
@@ -65,8 +78,41 @@ export default function AIToolsPage() {
     },
   });
 
+  const analysisMutation = useMutation<StrategicBriefing, Error, { problem: string }>({
+    mutationFn: async ({ problem }) => {
+      const response = await apiRequest("POST", "/api/strategic-analysis", { problem });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setAnalysisResult(data);
+      toast({
+        title: "วิเคราะห์สำเร็จ!",
+        description: "ข้อมูลสรุปเชิงกลยุทธ์พร้อมให้ตรวจสอบแล้ว",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "ข้อผิดพลาดในการวิเคราะห์",
+        description: error.message || "ไม่สามารถสร้างข้อมูลสรุปได้",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleImport = () => {
     importMutation.mutate();
+  };
+
+  const handleAnalysis = () => {
+    if (!problemStatement.trim()) {
+      toast({
+        title: "กรุณาป้อนข้อมูล",
+        description: "กรุณาป้อนหัวข้อที่ต้องการวิเคราะห์",
+        variant: "destructive",
+      });
+      return;
+    }
+    analysisMutation.mutate({ problem: problemStatement });
   };
 
   const filteredTools = aiTools.filter(tool =>
@@ -127,6 +173,63 @@ export default function AIToolsPage() {
                     >
                       {importMutation.isPending ? "กำลังนำเข้า..." : "เริ่มนำเข้าข้อมูล"}
                     </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              <Dialog open={showAnalysisDialog} onOpenChange={setShowAnalysisDialog}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 9a2 2 0 114 0 2 2 0 01-4 0z" />
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a4 4 0 00-3.446 6.032l-2.261 2.26a1 1 0 101.414 1.414l2.26-2.26A4 4 0 1011 5z" clipRule="evenodd" />
+                    </svg>
+                    วิเคราะห์เชิงกลยุทธ์
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-3xl">
+                  <DialogHeader>
+                    <DialogTitle>Strategic Analysis Core</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="problem-statement">หัวข้อที่ต้องการวิเคราะห์</Label>
+                      <Textarea
+                        id="problem-statement"
+                        placeholder="เช่น 'การนำ AI มาใช้ในโรงพยาบาลเพื่อเพิ่มประสิทธิภาพ'"
+                        value={problemStatement}
+                        onChange={(e) => setProblemStatement(e.target.value)}
+                        className="mt-2"
+                      />
+                    </div>
+                    <Button onClick={handleAnalysis} disabled={analysisMutation.isPending} className="w-full">
+                      {analysisMutation.isPending ? "กำลังวิเคราะห์..." : "เริ่มการวิเคราะห์"}
+                    </Button>
+                    {analysisResult && (
+                      <div className="space-y-4 pt-4 border-t">
+                        <h3 className="font-bold text-lg">ผลการวิเคราะห์สำหรับ: {analysisResult.problem}</h3>
+                        <div className="space-y-2">
+                          <h4 className="font-semibold">Data Analysis</h4>
+                          <pre className="bg-gray-100 p-2 rounded-md text-xs whitespace-pre-wrap">{JSON.stringify(analysisResult.data_analysis, null, 2)}</pre>
+                        </div>
+                        <div className="space-y-2">
+                          <h4 className="font-semibold">Human Analysis</h4>
+                          <pre className="bg-gray-100 p-2 rounded-md text-xs whitespace-pre-wrap">{JSON.stringify(analysisResult.human_analysis, null, 2)}</pre>
+                        </div>
+                        <div className="space-y-2">
+                          <h4 className="font-semibold">Systemic Analysis</h4>
+                          <pre className="bg-gray-100 p-2 rounded-md text-xs whitespace-pre-wrap">{JSON.stringify(analysisResult.systemic_analysis, null, 2)}</pre>
+                        </div>
+                        <div className="space-y-2">
+                          <h4 className="font-semibold">Ethical Analysis</h4>
+                          <pre className="bg-gray-100 p-2 rounded-md text-xs whitespace-pre-wrap">{JSON.stringify(analysisResult.ethical_analysis, null, 2)}</pre>
+                        </div>
+                        <div className="space-y-2">
+                          <h4 className="font-semibold">Recommendation</h4>
+                          <pre className="bg-gray-100 p-2 rounded-md text-xs whitespace-pre-wrap">{JSON.stringify(analysisResult.recommendation, null, 2)}</pre>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </DialogContent>
               </Dialog>
@@ -323,7 +426,7 @@ export default function AIToolsPage() {
                         {[...Array(5)].map((_, i) => (
                           <svg
                             key={i}
-                            className={`w-4 h-4 ${i < Math.floor(tool.rating) ? 'text-yellow-400' : 'text-gray-300'}`}
+                            className={`w-4 h-4 ${i < Math.floor(tool.rating || 0) ? 'text-yellow-400' : 'text-gray-300'}`}
                             fill="currentColor"
                             viewBox="0 0 20 20"
                           >
@@ -357,7 +460,7 @@ export default function AIToolsPage() {
                           variant="outline" 
                           size="sm" 
                           className="flex-1"
-                          onClick={() => window.open(tool.url, '_blank')}
+                          onClick={() => window.open(tool.url || '', '_blank')}
                         >
                           <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clipRule="evenodd" />

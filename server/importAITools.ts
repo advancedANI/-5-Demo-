@@ -138,7 +138,7 @@ function getTags(category: string, toolName: string, description: string): strin
   if (combinedText.includes('analytics') || combinedText.includes('analysis')) tags.push('analytics');
   
   // Remove duplicates and limit to 5 tags
-  return [...new Set(tags)].slice(0, 5);
+  return Array.from(new Set(tags)).slice(0, 5);
 }
 
 // Export function for manual use
